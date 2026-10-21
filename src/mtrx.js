@@ -13,6 +13,11 @@ const largest = values => Math.max(...values);
 
 const sameSize = (a, b) => a.length === b.length && a[0].length === b[0].length;
 
+function assertResizeArgs(n, value) {
+  if (!Number.isInteger(n)) throw new TypeError('Кількість має бути цілим числом');
+  if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+}
+
 class Mtrx extends Array {
   // Методи масиву (map, slice, ...) повертають звичайний Array, а не Mtrx
   static get [Symbol.species]() {
@@ -77,8 +82,7 @@ class Mtrx extends Array {
 
   // n > 0 — додати n рядків, заповнених value; n < 0 — видалити |n| рядків з кінця
   changeRows(n, value = 0) {
-    if (!Number.isInteger(n)) throw new TypeError('Кількість рядків має бути цілим числом');
-    if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+    assertResizeArgs(n, value);
     if (-n > this.rows) throw new RangeError('Не можна видалити більше рядків, ніж є');
     if (n < 0) {
       this.length += n;
@@ -90,8 +94,7 @@ class Mtrx extends Array {
 
   // n > 0 — додати n стовпців, заповнених value; n < 0 — видалити |n| стовпців з кінця
   changeCols(n, value = 0) {
-    if (!Number.isInteger(n)) throw new TypeError('Кількість стовпців має бути цілим числом');
-    if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+    assertResizeArgs(n, value);
     if (-n >= this.cols) throw new RangeError('Матриця повинна мати хоча б один стовпець');
     for (const row of this) {
       if (n < 0) row.length += n;
