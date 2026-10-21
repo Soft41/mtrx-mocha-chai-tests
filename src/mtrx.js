@@ -13,9 +13,20 @@ const largest = values => Math.max(...values);
 
 const sameSize = (a, b) => a.length === b.length && a[0].length === b[0].length;
 
+// Числа, менші за модулем, вважаються нулем (похибка обчислень з плаваючою комою)
+const EPS = 1e-10;
+const isZero = x => Math.abs(x) < EPS;
+
 function assertResizeArgs(n, value) {
   if (!Number.isInteger(n)) throw new TypeError('Кількість має бути цілим числом');
   if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+}
+
+function assertIndex(m, i, j) {
+  if (!Number.isInteger(i) || !Number.isInteger(j)
+      || i < 0 || i >= m.rows || j < 0 || j >= m.cols) {
+    throw new RangeError(`Індекс (${i}, ${j}) поза межами матриці`);
+  }
 }
 
 class Mtrx extends Array {
@@ -101,6 +112,56 @@ class Mtrx extends Array {
       else row.push(...new Array(n).fill(value));
     }
     return this;
+  }
+
+  get(i, j) {
+    assertIndex(this, i, j);
+    return this[i][j];
+  }
+
+  set(i, j, value) {
+    assertIndex(this, i, j);
+    if (typeof value !== 'number') throw new TypeError('Елемент має бути числом');
+    this[i][j] = value;
+    return this;
+  }
+
+  // Елементарне перетворення: рядок i += d * рядок j
+  mullAdd(i, j, d) {
+    assertIndex(this, i, 0);
+    assertIndex(this, j, 0);
+    this[i] = this[i].map((x, k) => x + d * this[j][k]);
+    return this;
+  }
+
+  swapRows(i, j) {
+    assertIndex(this, i, 0);
+    assertIndex(this, j, 0);
+    [this[i], this[j]] = [this[j], this[i]];
+    return this;
+  }
+
+  // Міняє рядок i з першим рядком нижче, у якого i-й елемент ненульовий.
+  // Повертає false, якщо такого рядка немає.
+  swapWithNonzeroRow(i) {
+    for (let r = i + 1; r < this.rows; r++) {
+      if (!isZero(this[r][i])) {
+        this.swapRows(i, r);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Для розширеної матриці СЛАР: чи є рядок (0 ... 0 | t), t ≠ 0 — система несумісна
+  existsWrongRow() {
+    return this.some(row =>
+      row.slice(0, -1).every(isZero) && !isZero(row[row.length - 1]));
+  }
+
+  // Чи є повністю нульовий рядок — рівняння залежні, розв'язок не єдиний
+  existsZeroRow() {
+    return this.some(row => row.every(isZero));
   }
 
   sum(axis) {
