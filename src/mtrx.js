@@ -1,3 +1,16 @@
+// Згортка значень за віссю:
+// axis не задано — одне значення для всієї матриці,
+// 0 — масив значень по рядках, 1 — масив значень по стовпцях
+function reduceAxis(m, axis, fn) {
+  if (axis === 0) return m.map(row => fn(row));
+  if (axis === 1) return m[0].map((_, j) => fn(m.map(row => row[j])));
+  return fn(m.flat());
+}
+
+const total = values => values.reduce((a, b) => a + b);
+const smallest = values => Math.min(...values);
+const largest = values => Math.max(...values);
+
 class Mtrx extends Array {
   // Методи масиву (map, slice, ...) повертають звичайний Array, а не Mtrx
   static get [Symbol.species]() {
@@ -13,23 +26,16 @@ class Mtrx extends Array {
     return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(1)));
   }
 
-  // axis: не задано — по всій матриці, 0 — по рядках, 1 — по стовпцях
   sum(axis) {
-    if (axis === 0) return this.map(row => row.reduce((a, b) => a + b));
-    if (axis === 1) return this[0].map((_, j) => this.reduce((acc, row) => acc + row[j], 0));
-    return this.flat().reduce((a, b) => a + b);
+    return reduceAxis(this, axis, total);
   }
 
   min(axis) {
-    if (axis === 0) return this.map(row => Math.min(...row));
-    if (axis === 1) return this[0].map((_, j) => Math.min(...this.map(row => row[j])));
-    return Math.min(...this.flat());
+    return reduceAxis(this, axis, smallest);
   }
 
   max(axis) {
-    if (axis === 0) return this.map(row => Math.max(...row));
-    if (axis === 1) return this[0].map((_, j) => Math.max(...this.map(row => row[j])));
-    return Math.max(...this.flat());
+    return reduceAxis(this, axis, largest);
   }
 }
 
