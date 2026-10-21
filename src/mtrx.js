@@ -19,11 +19,47 @@ class Mtrx extends Array {
 
   constructor(data) {
     super();
+    if (!Mtrx.isMtrxLike(data)) {
+      throw new TypeError('Очікується прямокутний масив чисел');
+    }
     for (const row of data) this.push(row.slice());
+  }
+
+  // Непорожній масив рядків однакової довжини, елементи — числа
+  static isMtrxLike(value) {
+    if (!Array.isArray(value) || value.length === 0) return false;
+    if (!Array.isArray(value[0]) || value[0].length === 0) return false;
+    const cols = value[0].length;
+    return value.every(row =>
+      Array.isArray(row) && row.length === cols && row.every(x => typeof x === 'number'));
+  }
+
+  static zeros(rows, cols = rows) {
+    return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(0)));
   }
 
   static ones(rows, cols = rows) {
     return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(1)));
+  }
+
+  static equalAll(a, b) {
+    if (!Mtrx.isMtrxLike(a) || !Mtrx.isMtrxLike(b)) return false;
+    if (a.length !== b.length || a[0].length !== b[0].length) return false;
+    return a.every((row, i) => row.every((x, j) => x === b[i][j]));
+  }
+
+  static add(a, b) {
+    return new Mtrx(a).add(b);
+  }
+
+  add(other) {
+    if (!Mtrx.isMtrxLike(other)) {
+      throw new TypeError('Аргумент має бути матрицею');
+    }
+    if (other.length !== this.length || other[0].length !== this[0].length) {
+      throw new TypeError('Розміри матриць не збігаються');
+    }
+    return new Mtrx(this.map((row, i) => row.map((x, j) => x + other[i][j])));
   }
 
   sum(axis) {
