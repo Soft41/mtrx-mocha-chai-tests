@@ -1,5 +1,5 @@
 const { expect } = require('chai');
-const Mtrx = require('mtrx');
+const Mtrx = require('../src/mtrx');
 
 describe('sum / min / max', function () {
   const m = new Mtrx([[1, -2, 3], [4, 5, -6]]);
