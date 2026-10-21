@@ -1,5 +1,5 @@
 const { expect } = require('chai');
-const Mtrx = require('mtrx');
+const Mtrx = require('../src/mtrx');
 
 describe('changeRows / changeCols', function () {
   let m;
@@ -39,21 +39,20 @@ describe('changeRows / changeCols', function () {
       });
     });
 
-    context('дефект: немає перевірки аргументів', function () {
-      it('видалення більше рядків, ніж є, проходить без помилки', function () {
-        m.changeRows(-5);
-        expect(m).to.have.lengthOf(0);
+    context('перевірка аргументів (дефект mtrx виправлено)', function () {
+      it('RangeError: видалення більше рядків, ніж є', function () {
+        expect(() => m.changeRows(-5)).to.throw(RangeError);
+        expect(m.rows).to.equal(2);
       });
 
-      it('можна заповнити нечисловим значенням', function () {
-        m.changeRows(1, 'x');
-        expect(m[2]).to.deep.equal(['x', 'x', 'x']);
-        expect(Mtrx.isMtrxLike(m)).to.be.false;
+      it('TypeError: нечислове значення заповнення', function () {
+        expect(() => m.changeRows(1, 'x')).to.throw(TypeError);
+        expect(Mtrx.isMtrxLike(m)).to.be.true;
       });
 
-      it('дробова кількість округлюється вгору', function () {
-        m.changeRows(1.5);
-        expect(m.rows).to.equal(4);
+      it('TypeError: дробова кількість', function () {
+        expect(() => m.changeRows(1.5)).to.throw(TypeError);
+        expect(m.rows).to.equal(2);
       });
     });
   });
@@ -77,16 +76,15 @@ describe('changeRows / changeCols', function () {
       expect([...one]).to.deep.equal([[5, 1, 1]]);
     });
 
-    context('дефект: немає перевірки аргументів', function () {
-      it('видалення всіх стовпців лишає порожні рядки', function () {
-        m.changeCols(-3);
-        expect([...m]).to.deep.equal([[], []]);
-        expect(Mtrx.isMtrxLike(m)).to.be.false;
+    context('перевірка аргументів (дефект mtrx виправлено)', function () {
+      it('RangeError: видалення всіх стовпців', function () {
+        expect(() => m.changeCols(-3)).to.throw(RangeError);
+        expect(Mtrx.isMtrxLike(m)).to.be.true;
       });
 
-      it('видалення більше стовпців, ніж є, проходить без помилки', function () {
-        m.changeCols(-10);
-        expect([...m]).to.deep.equal([[], []]);
+      it('RangeError: видалення більше стовпців, ніж є', function () {
+        expect(() => m.changeCols(-10)).to.throw(RangeError);
+        expect([...m]).to.deep.equal([[1, 2, 3], [4, 5, 6]]);
       });
     });
   });
