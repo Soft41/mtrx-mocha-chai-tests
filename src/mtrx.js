@@ -11,6 +11,8 @@ const total = values => values.reduce((a, b) => a + b);
 const smallest = values => Math.min(...values);
 const largest = values => Math.max(...values);
 
+const sameSize = (a, b) => a.length === b.length && a[0].length === b[0].length;
+
 class Mtrx extends Array {
   // Методи масиву (map, slice, ...) повертають звичайний Array, а не Mtrx
   static get [Symbol.species]() {
@@ -34,17 +36,20 @@ class Mtrx extends Array {
       Array.isArray(row) && row.length === cols && row.every(x => typeof x === 'number'));
   }
 
+  static fill(rows, cols, value) {
+    return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(value)));
+  }
+
   static zeros(rows, cols = rows) {
-    return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(0)));
+    return Mtrx.fill(rows, cols, 0);
   }
 
   static ones(rows, cols = rows) {
-    return new Mtrx(Array.from({ length: rows }, () => new Array(cols).fill(1)));
+    return Mtrx.fill(rows, cols, 1);
   }
 
   static equalAll(a, b) {
-    if (!Mtrx.isMtrxLike(a) || !Mtrx.isMtrxLike(b)) return false;
-    if (a.length !== b.length || a[0].length !== b[0].length) return false;
+    if (!Mtrx.isMtrxLike(a) || !Mtrx.isMtrxLike(b) || !sameSize(a, b)) return false;
     return a.every((row, i) => row.every((x, j) => x === b[i][j]));
   }
 
@@ -56,7 +61,7 @@ class Mtrx extends Array {
     if (!Mtrx.isMtrxLike(other)) {
       throw new TypeError('Аргумент має бути матрицею');
     }
-    if (other.length !== this.length || other[0].length !== this[0].length) {
+    if (!sameSize(this, other)) {
       throw new TypeError('Розміри матриць не збігаються');
     }
     return new Mtrx(this.map((row, i) => row.map((x, j) => x + other[i][j])));
