@@ -67,6 +67,39 @@ class Mtrx extends Array {
     return new Mtrx(this.map((row, i) => row.map((x, j) => x + other[i][j])));
   }
 
+  get rows() {
+    return this.length;
+  }
+
+  get cols() {
+    return this.length === 0 ? 0 : this[0].length;
+  }
+
+  // n > 0 — додати n рядків, заповнених value; n < 0 — видалити |n| рядків з кінця
+  changeRows(n, value = 0) {
+    if (!Number.isInteger(n)) throw new TypeError('Кількість рядків має бути цілим числом');
+    if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+    if (-n > this.rows) throw new RangeError('Не можна видалити більше рядків, ніж є');
+    if (n < 0) {
+      this.length += n;
+    } else {
+      for (let i = 0; i < n; i++) this.push(new Array(this.cols).fill(value));
+    }
+    return this;
+  }
+
+  // n > 0 — додати n стовпців, заповнених value; n < 0 — видалити |n| стовпців з кінця
+  changeCols(n, value = 0) {
+    if (!Number.isInteger(n)) throw new TypeError('Кількість стовпців має бути цілим числом');
+    if (typeof value !== 'number') throw new TypeError('Значення заповнення має бути числом');
+    if (-n >= this.cols) throw new RangeError('Матриця повинна мати хоча б один стовпець');
+    for (const row of this) {
+      if (n < 0) row.length += n;
+      else row.push(...new Array(n).fill(value));
+    }
+    return this;
+  }
+
   sum(axis) {
     return reduceAxis(this, axis, total);
   }
