@@ -1,7 +1,7 @@
 const chai = require('chai');
 const { expect } = chai;
 chai.should();
-const Mtrx = require('mtrx');
+const Mtrx = require('../src/mtrx');
 
 const plain = m => [...m];
 
